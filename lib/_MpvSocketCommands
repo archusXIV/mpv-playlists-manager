@@ -5,6 +5,41 @@
 _MpvSocketCommands() {
 
     case $1 in
+        --watch-title)
+            # Even from an online playlist, we want our titles displayed
+            # as fast as possible and dynamic
+            [[ ! -r playerIndexesList ]] || return 1
+            __getIndexedTitle() {
+                local current_index line
+                if current_index=$(
+                    echo '{ "command": ["get_property", "playlist-pos"] }' \
+                    | socat -T 2 - "${MPVSOCKET}" \
+                    | jq -er 'select(.error == "success") | .data'
+                ) && [[ $current_index =~ ^[0-9]+$ ]]; then
+                    while IFS= read -r line || [[ -n $line ]]; do
+                        if [[ ${line%% *} == "$current_index" && $line == *" "* ]]; then
+                            printf '\033[32mNow playing: \033[33m%s\033[0m\n' "${line#* }"
+                            return
+                        fi
+                    done < playerIndexesList
+                fi
+            }
+
+            local title previous_title=""
+            while :; do
+                if title=$(__getIndexedTitle); then
+                    if [[ $title != "$previous_title" ]]; then
+                        printf '\033[2J\033[H%s\n' "$title"
+                        previous_title="$title"
+                    fi
+                else
+                    printf '%s\n' "Unable to retrieve the current mpv title." >&2
+                fi
+                sleep 1 || break
+            done
+            return
+
+        ;;
         --title)
             echo '{ "command": ["get_property", "media-title"] }' \
             | socat - "${MPVSOCKET}" \
@@ -30,5 +65,5 @@ _MpvSocketCommands() {
     esac | socat - "${MPVSOCKET}"
 
 }
-# needed for native mpv TUI
+# needed by _FzfPlayer function
 export -f _MpvSocketCommands

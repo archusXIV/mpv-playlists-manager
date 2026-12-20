@@ -16,11 +16,12 @@ _TestUrlsFromCurrentPlaylist() {
     mapfile -t urls < "$M3UFILE"
 
     for url in "${urls[@]}"; do
-        yt-dlp --no-warnings --print formats_table "$url" > "$urlTest"
+        { yt-dlp --print formats_table "$url" > "$urlTest"; } 2>/dev/null
+        wait
         if grep -qw 'ERROR' "$urlTest" || [[ ! -s "$urlTest" ]]; then
             sed -i "${line_number}d" {"$M3UFILE","$titles_dir/$list.titles"}
             printf '%s\n' \
-                " ${critical}removing ${nc}$url ${critical}(no longer available).${nc}"
+                " ${critical}removed ${nc}$url, ${critical}(no longer available).${nc}"
             sleep 2
         else
             printf '%s\n' " ${info}$line_number $url is ${task}ok${nc}"
@@ -33,7 +34,7 @@ _TestUrlsFromCurrentPlaylist() {
         printf '\n%s\n' " ${info}All URLs have been successfully tested!${nc}"
     sleep 3
 
-    unset line_number url urls okUrls
+    unset line_number url urls
     # Restoring the playlist header
     sed -i '1s/^/#EXTM3U\n/' "$M3UFILE"
     rm "$urlTest"

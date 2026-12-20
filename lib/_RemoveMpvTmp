@@ -10,7 +10,7 @@ _RemoveMpvTmp() {
         "$SELECTED_URLS1" "$SELECTED_TITLES"
         "$FZFENQUEUE" "$mpv_list" "$DEFAULT_TITLES"_
         "$pidofMpv" "$LOCALDIRS_LIST" "$FZFSELTITLES"
-        "playerIndexesList" "playerSelectedFile"
+        "playerIndexesList" "playerSelectedFile" "playerOnline"
         "multipleDirsTitles.m3u" "multipleFilesTitles"
         "radioDirTitles" "singleDirTitles" "list_tmp"
         "fzfLoadMultiplePlaylists.m3u"

@@ -1,5 +1,5 @@
 
-    mpm version 2.7-8
+    mpm version 2.7-9
 
     MPV-PLAYLISTS-MANAGER usage:
 
@@ -53,7 +53,7 @@
 
     I) Main menu:
 
-                                    ::MPV-PLAYLISTS-MANAGER v.2.7-8::
+                                    ::MPV-PLAYLISTS-MANAGER v.2.7-9::
                                    ***********************************
                                         current theme: gruvbox.
         ┌─────────────────────────────────────────────────────────────────────────────────────┐
@@ -90,15 +90,15 @@
         Shortcuts in the "Native Mpm Player" if mpvc_tui is set to native (uses fzf).
 
         Enter:       play selected item.
+        Escape:      exit mpv tui interface.
         Lelf arrow:  seek 30s backward.
         Right arrow: seek 30s forward.
         Ctrl+N:      play next item.
         Ctrl+P:      play previous item.
         Ctrl+T:      toggle pause.
         Ctrl+R:      reload the playlist from the beginning.
-        Ctrl+V:      launch pulsemixer or ncpamixer.
+        Ctrl+V:      launch pulsemixer or ncpamixer (press Q to quit).
         Ctrl+X:      quit mpv (stop) and go back to main menu.
-        Escape:      exit mpv tui interface.
 
     1-v) Create/Add video playlist:
 
@@ -260,6 +260,8 @@
 
         Since version 2.2-5 there is a FZF kind of player that can be enabled by setting mpvc_tui
         like this: mpvc_tui="native" (fzf required), shortcuts are described in the interface.
+        For online playlists, its preview follows the currently playing item's saved title;
+        for local playlists, it shows the title reported by mpv.
         If everything is correct this will appear on the main window:
 
         ┌─────────────────────────────────────────────────────────────────────────────────────┐
@@ -363,7 +365,7 @@
         or comment the line below. (please respect single & double quotes)
         default: ytdlPreset_MR=( '"bestvideo[height<=?1080][vcodec!=vp9]+bestaudio/best"' )
 
-    Author: Barret E (2025) <archus@protonmail.com>
+    Author: Barret E (2026) <archus@protonmail.com>
     https://github.com/archusXIV/mpv-playlists-manager
     https://www.youtube.com/@mpv-playlists-manager-mv8sh/featured
     https://www.youtube.com/@linuxinfrench9388/featured

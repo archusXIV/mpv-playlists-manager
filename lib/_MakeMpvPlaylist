@@ -3,6 +3,12 @@
 
 # shellcheck disable=SC2154,SC2034
 _MakeMpvPlaylist() {
+    case "$1" in
+        --fzf|--local-background|--local-foreground|--local-dirs|--terminal-audio|--terminal-video)
+            rm -f "$tmp_dir/playerOnline" || return 1
+        ;;
+    esac
+
     # change mpv settings in ~/.config/mpm/mpmrc
     makeMpvPlaylistAudiOptions=(
         "${mpvGenOptions_X[@]}"

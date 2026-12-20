@@ -4,26 +4,22 @@
 # shellcheck disable=SC2154,SC2329,SC1090
 _FzfPlayer() {
 
+    local preview_command
     cd "$tmp_dir" || exit 1
 
     . "$MPMRC"; . "$THEMERC"
 
+    export MPVSOCKET
     _ResizeWindow --main
 
     __passPlaylistIndexToMpv() {
-        local line index length
-        # There is only one line in this file
-        read -r line < playerSelectedFile
-        index=${line%% *}
-        length="${#index}"
-        if (( length == 1 )); then
-            index="${index:0:1}"
-        elif (( length == 2 )); then
-            index="${index:0:2}"
-        else
-            index="${index:0:3}"
-        fi
-        echo playlist-play-index "$index" | socat - "${MPVSOCKET}"
+        local digit idx len
+        # This file contains is only one line starting with a digit
+        read -r digit < playerSelectedFile
+        idx=${digit%% *}
+        len="${#idx}"
+        for ((i=1;i<=3;i++)); do ((len == i)) && idx="${idx:0:$i}"; done
+        echo playlist-play-index "$idx" | socat - "${MPVSOCKET}"
     }
 
     __volume() {
@@ -70,6 +66,11 @@ _FzfPlayer() {
 
     # Even though this works without a while loop, we get better rendering with it.
     while [[ -s playerSelectedFile ]]; do
+        if [[ -f playerOnline ]]; then
+            preview_command='_MpvSocketCommands --watch-title'
+        else
+            preview_command='_MpvSocketCommands --title'
+        fi
         fzf \
         --bind "load:pos($((current_index + 1)))" \
         --bind "enter:execute(
@@ -86,24 +87,25 @@ _FzfPlayer() {
         --bind "ctrl-x:execute(_MpvSocketCommands --stop; rm ./playerSelectedFile)+abort" \
         --bind "esc:execute(sed -i '1d' ./playerSelectedFile)+abort" < playerIndexesList \
         --border rounded \
-        --color 'input-label:bold:red' \
+        --color=input-border:red \
         --cycle \
+        --ghost ' search...' \
         --header-first \
         --header 'Press Ctrl-K for keybindings.' \
         --info inline-right \
         --input-border rounded \
         --input-label-pos top \
-        --input-label ' search ' \
         --list-border rounded \
         --no-multi \
         --no-scrollbar \
         --padding 2% \
         --pointer '|>' \
         --preview-window=down:1:noinfo \
-        --preview="(_MpvSocketCommands --title)" \
+        --preview="$preview_command" \
         --reverse \
-        --scroll-off=5 \
-        --track
+        --scroll-off=3 \
+        --track \
+        --with-shell='bash -c'
     done
 
     export FZF_DEFAULT_OPTS=

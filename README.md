@@ -26,10 +26,9 @@ Follow these steps described in this [issue thread](https://github.com/yt-dlp/yt
 ## Please update your mpmrc file on each release
 When upgrading mpm, a ~/.config/mpm/mpmrc.diff will be created and merged with your mpmrc file, of course a backup will be generated under mpmrc.orig. Remember some of the changes are **crucial**...
 
-## Changelog: version 2.7-8
+## Changelog: version 2.7-9
+- Now the native mpv interface uses a local file to display online status faster.
 - Fixed bug in _TestUrlsFromCurrentPlaylist while using browser cookies.
-- The somabox script was refactored and is now in version 0.9
-- Added a vim like theme (vim-like) for the main window & native mpv interface
 
 ## Mpv interfaces
 - Mpv terminal user interface can be used to pick & choose playlist items while mpv is running.

@@ -17,6 +17,7 @@ _CleanTmpDir() {
             "singleDirTitles"
             "playerIndexesList"
             "playerSelectedFile"
+            "playerOnline"
             "$SELECTED_TITLES"
             "temporarySelection.m3u"
             "multipleDirsTitles.m3u"

@@ -4,6 +4,7 @@
 # shellcheck disable=SC2154,SC2034
 _MakeMpvPlaylistOnline() {
 
+    : > "$tmp_dir/playerOnline" || return 1
     use_mpvc_online="yes"
 
     if [[ $m3uFile == "$AUDIO_URLS" || $m3uFile == "$VIDEO_URLS" ]]; then

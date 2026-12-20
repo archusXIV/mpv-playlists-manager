@@ -19,12 +19,13 @@
         Shortcuts in the "Native Mpm Player" if mpvc_tui is set to native (uses fzf).
 
         Enter:       play selected item.
+        Escape:      exit mpv tui interface.
         Lelf arrow:  seek 30s backward.
         Right arrow: seek 30s forward.
         Ctrl+N:      play next item.
         Ctrl+P:      play previous item.
         Ctrl+T:      toggle pause.
         Ctrl+R:      reload the playlist from the beginning.
-        Ctrl+V:      launch pulsemixer or ncpamixer.
+        Ctrl+V:      launch pulsemixer or ncpamixer (press Q to quit).
         Ctrl+X:      quit mpv (stop) and go back to main menu.
-        Escape:      exit mpv tui interface.
+
