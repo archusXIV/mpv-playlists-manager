@@ -4,23 +4,14 @@
 # shellcheck disable=SC2154
 _GetPlaylistUrls() {
 
-    local playlist
-
-    __getPlaylistUrlsInfo() (
-        playlistName=$(yt-dlp "${ytdlPreset_DW[@]}" -J \
-        --flat-playlist "$playlist" | jq --raw-output .title)
-        _BlankLine
-        printf '%s\n' \
-        " ${info}Please be patient while extracting urls/titles from:" \
-        " $playlistName playlist...${nc}"
-    )
+    local playlist status=0
 
     # It turns out that the native method is now faster than the parallel method,
     # so let's disable parallel for now and we'll see
     case "$1" in
         -a|-v)
-            playlist="$mediaUrl"
-            _GetPlaylistUrlsMethods --native
+            playlist="$2"
+            _GetPlaylistUrlsMethods --native || status=1
         ;;
         -s)
             mapfile -t ytSearchList < "$YTSEARCH"
@@ -28,8 +19,13 @@ _GetPlaylistUrls() {
             # _SearchOnlineWithYtfzf function so we enter in a loop.
             for url in "${ytSearchList[@]}"; do
                 playlist="$url"
-                __getPlaylistUrlsInfo
-                _GetPlaylistUrlsMethods --native
+                playlistName=$(yt-dlp "${ytdlPreset_DW[@]}" -J \
+                --flat-playlist "$playlist" | jq --raw-output .title)
+                _BlankLine
+                printf '%s\n' \
+                " ${info}Please be patient while extracting urls/titles from:" \
+                " $playlistName playlist...${nc}"
+                _GetPlaylistUrlsMethods --native || { status=1; break; }
             done
 
             unset url
@@ -37,7 +33,7 @@ _GetPlaylistUrls() {
         ;;
     esac
 
-    rm {"$YTSEARCH","$YTFZFJSON","$tmp_dir"/playlist.{m3u,titles,txt}} 2>/dev/null
-    return
+    rm -f {"$YTSEARCH","$YTFZFJSON","$tmp_dir"/playlist.{m3u,titles,txt}} 2>/dev/null
+    return "$status"
 
 }

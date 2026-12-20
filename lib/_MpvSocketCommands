@@ -41,12 +41,14 @@ _MpvSocketCommands() {
 
         ;;
         --title)
+            # for local playlists
             echo '{ "command": ["get_property", "media-title"] }' \
             | socat - "${MPVSOCKET}" \
             | jq --raw-output '"\\033[32mNow playing: \\033[33m" + .data' \
             | echo -e "$(cat -)"
         ;;
         --playlist)
+            # let mpv build the playlist by itself
             sleep 0.5
             echo '{ "command": ["get_property", "playlist"] }' \
             | socat - "$MPVSOCKET" \

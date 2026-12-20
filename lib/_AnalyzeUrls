@@ -4,7 +4,7 @@
 # shellcheck disable=SC2154
 _AnalyzeUrls() {
 
-    local singleUrlsFile playlistUrlsFile
+    local singleUrlsFile playlistUrlsFile mediaUrl
 
     clear
     printf '\n%s\n' " ${info}Analyzing URLs...Please wait.${nc}"
@@ -41,8 +41,7 @@ _AnalyzeUrls() {
             " ${info}Getting titles & links from playlist: $(\
             yt-dlp "${ytdlPreset_DW[@]}" -J --flat-playlist "$mediaUrl" \
             | jq --raw-output .title)..." "${b} Processing playlist...${nb}${nc}"
-            _GetPlaylistUrls "$arg" &
-            wait
+            _GetPlaylistUrls "$arg" "$mediaUrl" || return 1
             continue
         fi
 
@@ -84,6 +83,5 @@ _AnalyzeUrls() {
     done
 
     unset mediaUrl url tmpUrls
-    rm {"$clipUrls","$urlTest"}
-    # if we break whithout any URL we send the returned error in the black hole.
-} 2>/dev/null
+    rm {"$clipUrls","$urlTest"} 2>/dev/null
+}

@@ -14,24 +14,12 @@ _FzfPlayer() {
 
     __passPlaylistIndexToMpv() {
         local digit idx len
-        # This file contains is only one line starting with a digit
+        # This file contains is only one line starting with digits
         read -r digit < playerSelectedFile
         idx=${digit%% *}
         len="${#idx}"
         for ((i=1;i<=3;i++)); do ((len == i)) && idx="${idx:0:$i}"; done
         echo playlist-play-index "$idx" | socat - "${MPVSOCKET}"
-    }
-
-    __volume() {
-        if command -v pulsemixer &>/dev/null; then
-            pulsemixer
-        elif command -v ncpamixer &>/dev/null; then
-            ncpamixer
-        else
-            clear
-            printf '\n%s\n' " ${critical}Please install pulsemixer or ncpamixer.${nc}"
-            sleep 3
-        fi
     }
 
     __getCurrentIndex() {
@@ -56,7 +44,6 @@ _FzfPlayer() {
     }
 
     export -f __passPlaylistIndexToMpv
-    export -f __volume
     export -f __getCurrentIndex
     export -f __bindings
     __getCurrentIndex
@@ -71,6 +58,7 @@ _FzfPlayer() {
         else
             preview_command='_MpvSocketCommands --title'
         fi
+        # fzf uses 1-based indexes, mpv uses 0-based indexes
         fzf \
         --bind "load:pos($((current_index + 1)))" \
         --bind "enter:execute(
@@ -83,7 +71,7 @@ _FzfPlayer() {
         --bind "ctrl-t:execute(_MpvSocketCommands --pause)" \
         --bind "ctrl-r:execute(_MpvSocketCommands --begin)" \
         --bind "ctrl-k:execute(__bindings)" \
-        --bind "ctrl-v:execute(__volume)" \
+        --bind "ctrl-v:execute($mixer)" \
         --bind "ctrl-x:execute(_MpvSocketCommands --stop; rm ./playerSelectedFile)+abort" \
         --bind "esc:execute(sed -i '1d' ./playerSelectedFile)+abort" < playerIndexesList \
         --border rounded \

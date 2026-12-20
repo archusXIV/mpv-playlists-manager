@@ -26,7 +26,9 @@ Follow these steps described in this [issue thread](https://github.com/yt-dlp/yt
 ## Please update your mpmrc file on each release
 When upgrading mpm, a ~/.config/mpm/mpmrc.diff will be created and merged with your mpmrc file, of course a backup will be generated under mpmrc.orig. Remember some of the changes are **crucial**...
 
-## Changelog: version 2.7-9
+## Changelog: version 2.8-0
+- Playlist imports skip entries without a URL or title, keeping both lists aligned.
+  Flat playlist metadata does not guarantee that the remaining videos are playable.
 - Now the native mpv interface uses a local file to display online status faster.
 - Fixed bug in _TestUrlsFromCurrentPlaylist while using browser cookies.
 

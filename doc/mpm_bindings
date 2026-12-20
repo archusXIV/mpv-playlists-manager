@@ -26,6 +26,6 @@
         Ctrl+P:      play previous item.
         Ctrl+T:      toggle pause.
         Ctrl+R:      reload the playlist from the beginning.
-        Ctrl+V:      launch pulsemixer or ncpamixer (press Q to quit).
+        Ctrl+V:      launch the audio mixer (recommended:pulsemixer).
         Ctrl+X:      quit mpv (stop) and go back to main menu.
 

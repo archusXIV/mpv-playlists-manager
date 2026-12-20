@@ -4,15 +4,69 @@
 # shellcheck disable=SC2154
 _GetPlaylistUrlsMethods() {
 
+    local metadata entries_file entry_url entry_title skipped
+    local -a playlist_urls=() playlist_titles=()
+
     __teeAppendTitles() ( tee -a "$TITLES" >> "$DEFAULT_TITLES"; )
     __teeAppendUrls() ( tee -a "$URLS" >> "$DEFAULT_LIST"; )
 
     case "$1" in
         --native)
-            yt-dlp "${ytdlPreset_DW[@]}" --get-title --flat-playlist "$playlist" \
-            | __teeAppendTitles
-            yt-dlp "${ytdlPreset_DW[@]}" --get-url --flat-playlist "$playlist" \
-            | __teeAppendUrls
+            if ! metadata=$(yt-dlp "${ytdlPreset_DW[@]}" --flat-playlist \
+                --dump-single-json "$playlist"); then
+                printf 'Error: Could not extract playlist metadata: %s\n' "$playlist" >&2
+                return 1
+            fi
+            if [[ -z $metadata ]]; then
+                printf 'Error: Playlist metadata is empty: %s\n' "$playlist" >&2
+                return 1
+            fi
+            if ! entries_file=$(mktemp "$tmp_dir/playlist-entries.XXXXXXXX"); then
+                printf 'Error: Could not create temporary playlist data.\n' >&2
+                return 1
+            fi
+            if ! jq -j '
+                if (.entries | type) != "array" then
+                    error("playlist entries are missing")
+                else
+                    .entries[] |
+                    (.url // .webpage_url) as $url | .title as $title |
+                    if ($url | type) == "string" and ($url | length) > 0
+                        and ($url | contains("\u0000") or contains("\n") or contains("\r") | not)
+                        and ($title | type) == "string" and ($title | length) > 0
+                        and ($title | contains("\u0000") | not) then
+                        $url, "\u0000", ($title | gsub("[\r\n]"; " ")), "\u0000"
+                    else
+                        "\u0000\u0000"
+                    end
+                end
+            ' <<< "$metadata" > "$entries_file"; then
+                printf 'Error: Could not parse playlist metadata: %s\n' "$playlist" >&2
+                rm -f -- "$entries_file"
+                return 1
+            fi
+
+            skipped=0
+            while IFS= read -r -d '' entry_url && IFS= read -r -d '' entry_title; do
+                if [[ -z $entry_url ]]; then
+                    ((skipped+=1))
+                else
+                    playlist_urls+=("$entry_url")
+                    playlist_titles+=("$entry_title")
+                fi
+            done < "$entries_file"
+            rm -f -- "$entries_file"
+
+            if ((skipped > 0)); then
+                printf 'Skipped %d playlist item(s) without a URL or title.\n' "$skipped" >&2
+            fi
+            if ((${#playlist_urls[@]} > 0)); then
+                if ! printf '%s\n' "${playlist_urls[@]}" | __teeAppendUrls ||
+                   ! printf '%s\n' "${playlist_titles[@]}" | __teeAppendTitles; then
+                    printf 'Error: Could not append playlist URLs and titles.\n' >&2
+                    return 1
+                fi
+            fi
         ;;
         --parallel)
             cd "$tmp_dir" && {

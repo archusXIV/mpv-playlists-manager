@@ -20,7 +20,7 @@ _CopyMediaUrl() {
         read -r mediaUrl && echo "$mediaUrl" >> "$clipUrls"
     fi
 
-    _AnalyzeUrls
+    _AnalyzeUrls || return 1
     _RemoveCrap
     # Checking if desired files are still (already downloaded) in our destination folder.
     _IfDuplicatesFiles
